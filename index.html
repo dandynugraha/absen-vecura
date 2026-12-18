@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daftar Hadir · Vecura Campus Friends 2026</title>
+<meta name="description" content="Daftar hadir workshop No-Code Docking with AI — Vecura Campus Friends 2026, IPB University.">
+<meta name="theme-color" content="#34B780">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/absen.css">
+</head>
+<body>
+<div id="bg"></div>
+
+<header class="top">
+  <img src="assets/logo.png" alt="Vecura Campus Friends 2026">
+  <div class="topright">
+    <button id="snd" class="off" type="button" aria-label="Nyalakan musik">&#128263;</button>
+    <div class="badge">Daftar hadir workshop<br>No-Code Docking with AI</div>
+  </div>
+</header>
+
+<div id="progwrap">
+  <div class="pbar"><i id="pbarFill"></i></div>
+  <div class="pmeta"><span id="pnum">Pertanyaan 1 / 15</span><span id="ppct">0%</span></div>
+</div>
+
+<main><div class="card" id="stepHost"></div></main>
+
+<div class="nav hide" id="nav">
+  <button class="btn ghost" id="back">← Kembali</button>
+  <div class="navright"><button class="btn primary" id="next">Lanjut →</button></div>
+</div>
+
+<div id="warn">Kamu sedang offline. Isian tetap bisa dilanjut, nanti terkirim otomatis saat internet kembali.</div>
+
+<div id="send"><div><div class="spin"></div><p>Mengirim absen kamu…</p></div></div>
+
+<audio id="bgm" src="assets/sound.mp3" loop preload="auto" playsinline></audio>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
