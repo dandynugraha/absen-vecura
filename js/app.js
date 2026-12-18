@@ -1,4 +1,4 @@
-/* Vecura Campus Friends 2026 — attendance form engine.
+/* Vecura Campus Friends 2026: attendance form engine.
    One question per screen, keyboard friendly, works offline-ish (queued retry). */
 (function () {
   'use strict';
@@ -18,7 +18,7 @@
       placeholder: 'Nama lengkap', required: true,
       check: function (v) { return v.trim().length >= 3 ? '' : 'Nama minimal 3 huruf.'; } },
 
-    { key: 'email', kind: 'email', q: 'Email kamu apa?', sub: 'Pakai email kampus (@apps.ipb.ac.id) kalau ada — email kampus yang dihitung sebagai akademisi di Vecura.',
+    { key: 'email', kind: 'email', q: 'Email kamu apa?', sub: 'Pakai email kampus (@apps.ipb.ac.id) kalau ada, karena email kampus yang dihitung sebagai akademisi di Vecura.',
       placeholder: 'nama@apps.ipb.ac.id', required: true,
       check: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Format email belum benar.'; },
       live: function (v) {
@@ -36,8 +36,8 @@
       placeholder: 'IPB University', prefill: 'IPB University', required: true,
       check: function (v) { return v.trim().length >= 2 ? '' : 'Isi dulu ya.'; } },
 
-    { key: 'program', kind: 'text', q: 'Fakultas / program studi kamu?', sub: 'Contoh: FMIPA — Biokimia, atau Fahutan — Teknologi Hasil Hutan.',
-      placeholder: 'Fakultas — Program studi', required: true,
+    { key: 'program', kind: 'text', q: 'Fakultas / program studi kamu?', sub: 'Contoh: FMIPA, Biokimia, atau Fahutan, Teknologi Hasil Hutan.',
+      placeholder: 'Fakultas / Program studi', required: true,
       check: function (v) { return v.trim().length >= 2 ? '' : 'Isi dulu ya.'; } },
 
     { key: 'level', kind: 'choice', q: 'Status kamu sekarang?', sub: '',
@@ -48,7 +48,7 @@
     { key: 'year', kind: 'text', q: 'Angkatan / tahun masuk?', sub: 'Opsional. Kosongkan kalau tidak relevan.',
       placeholder: '2025', required: false },
 
-    { key: 'account', kind: 'choice', q: 'Sudah punya akun Vecura?', sub: 'Jawab apa adanya — ini yang dilaporkan ke Vecura.',
+    { key: 'account', kind: 'choice', q: 'Sudah punya akun Vecura?', sub: 'Jawab apa adanya, ini yang dilaporkan ke Vecura.',
       options: [{ v: 'Created today', label: 'Baru dibuat hari ini', note: 'Daftar barusan di sesi ini' },
                 { v: 'Had one before', label: 'Sudah punya sebelumnya' },
                 { v: 'Not yet', label: 'Belum, nanti menyusul' }], required: true },
@@ -75,7 +75,7 @@
       sub: 'Opsional, tapi sangat membantu. Boleh dipakai sebagai testimoni di laporan ke Vecura.',
       placeholder: 'Misalnya: ternyata docking bisa dicoba tanpa install apa-apa…', required: false },
 
-    { key: 'consent', kind: 'consent', q: 'Terakhir — izin data', sub: 'Centang yang kamu setujui.',
+    { key: 'consent', kind: 'consent', q: 'Terakhir: izin data', sub: 'Centang yang kamu setujui.',
       items: [{ k: 'consentData', required: true, label: 'Saya setuju data kehadiran ini (nama, email, kampus, program studi) dibagikan ke <b>Vecura (NYB.AI PTE. LTD.)</b> sebagai laporan kegiatan Vecura Campus Friends 2026.', note: 'Wajib, karena ini memang berkas laporan acara.' },
               { k: 'consentPhoto', required: false, label: 'Saya tidak keberatan foto / dokumentasi kegiatan dipakai untuk laporan dan media sosial.', note: 'Opsional.' }] }
   ];
@@ -113,7 +113,7 @@
              '"><span class="key">' + k + '</span><span class="lbl">' + o.label +
              (o.note ? '<small>' + o.note + '</small>' : '') + '</span></button>';
       });
-      h += '</div><div class="hint">Tekan <b>A–' + String.fromCharCode(64 + s.options.length) + '</b> atau klik pilihannya</div>';
+      h += '</div><div class="hint">Tekan <b>A-' + String.fromCharCode(64 + s.options.length) + '</b> atau klik pilihannya</div>';
     } else if (s.kind === 'scale') {
       h += '<div class="opts scale" id="opts">';
       for (var i = 1; i <= 5; i++) {
@@ -122,7 +122,7 @@
              (i === 1 ? s.low : i === 5 ? s.high : '&nbsp;') + '</span></button>';
       }
       h += '</div><div class="scalelab"><span>' + s.low + '</span><span>' + s.high + '</span></div>';
-      h += '<div class="hint">Tekan <b>1–5</b></div>';
+      h += '<div class="hint">Tekan <b>1-5</b></div>';
     } else if (s.kind === 'consent') {
       h += '<div class="field" id="opts">';
       s.items.forEach(function (it) {
@@ -253,6 +253,8 @@
     var dur = Math.max(1, Math.round((Date.now() - started) / 1000));
     return {
       event: ev.label || answers.event || '',
+      sheet: ev.sheet || ev.label || '',
+      eventId: ev.id || answers.event || '',
       eventDate: ev.date || '',
       format: ev.format || '',
       name: answers.name || '',
