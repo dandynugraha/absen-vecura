@@ -58,9 +58,16 @@ function doPost(e) {
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** Google forbids : \ / ? * [ ] in a tab name, and caps it at 100 characters. */
+/**
+ * Google forbids : \ / ? * [ ] in a tab name, and caps it at 100 characters.
+ *
+ * Only `sheet` is trusted here. It used to fall back to `event`, which meant a
+ * browser holding a stale draft could send an internal event id and the script
+ * would happily open a junk tab named after it. Anything without a proper sheet
+ * name now lands in the fallback tab, where it is easy to spot and move.
+ */
 function tabName_(d) {
-  var raw = String(d.sheet || d.event || FALLBACK_SHEET);
+  var raw = String(d.sheet || FALLBACK_SHEET);
   raw = raw.replace(/[:\\\/\?\*\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!raw) raw = FALLBACK_SHEET;
   return raw.length > 90 ? raw.substring(0, 90).trim() : raw;

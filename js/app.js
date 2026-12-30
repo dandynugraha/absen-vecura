@@ -198,6 +198,29 @@
     var s = STEPS[idx], inp = $('inp');
     if (inp) answers[s.key] = inp.value.trim();
   }
+  /** Nilai v masih salah satu pilihan yang ada di langkah s? */
+  function known(s, v) {
+    if (v == null || v === '') return false;
+    if (s.kind === 'choice') {
+      for (var i = 0; i < s.options.length; i++) if (s.options[i].v === v) return true;
+      return false;
+    }
+    if (s.kind === 'scale') return ['1', '2', '3', '4', '5'].indexOf(String(v)) >= 0;
+    return true;
+  }
+
+  /** Buang jawaban lama yang pilihannya sudah tidak ada lagi.
+     Tanpa ini, draft dari daftar acara versi lama membuat langkah pilih acara
+     lolos tanpa dipilih, dan baris absennya masuk ke tab yang salah. */
+  function scrub(a) {
+    STEPS.forEach(function (st) {
+      if ((st.kind === 'choice' || st.kind === 'scale') && a[st.key] != null && !known(st, a[st.key])) {
+        delete a[st.key];
+      }
+    });
+    return a;
+  }
+
   function valid() {
     var s = STEPS[idx];
     if (s.kind === 'consent') {
@@ -206,8 +229,10 @@
       return true;
     }
     var v = answers[s.key];
+    var pick = s.kind === 'choice' || s.kind === 'scale';
+    if (pick && v != null && !known(s, v)) { delete answers[s.key]; v = null; }
     if (s.required && (v == null || v === '')) {
-      showErr(s.kind === 'choice' || s.kind === 'scale' ? 'Pilih salah satu dulu ya.' : 'Bagian ini wajib diisi.');
+      showErr(pick ? 'Pilih salah satu dulu ya.' : 'Bagian ini wajib diisi.');
       return false;
     }
     if (s.check) { var m = s.check(v == null ? '' : String(v)); if (m) { showErr(m); return false; } }
@@ -227,7 +252,14 @@
   function load() {
     try {
       var d = JSON.parse(localStorage.getItem(LS) || 'null');
-      if (d && d.a && Object.keys(d.a).length) { answers = d.a; started = d.t || Date.now(); return d.i || 0; }
+      if (d && d.a && Object.keys(d.a).length) {
+        answers = scrub(d.a); started = d.t || Date.now();
+        // Kalau acaranya terhapus karena sudah tidak ada, mulai lagi dari langkah itu.
+        var evStep = 0;
+        for (var k = 0; k < STEPS.length; k++) if (STEPS[k].key === 'event') { evStep = k; break; }
+        var at = d.i || 0;
+        return answers.event == null && at > evStep ? evStep : at;
+      }
     } catch (e) {}
     return null;
   }
@@ -313,6 +345,15 @@
   }
 
   function submit() {
+    // Pengaman terakhir: tanpa acara yang dikenal, barisnya akan membuat tab
+    // baru yang ngawur di spreadsheet. Lebih baik balik ke langkah itu.
+    if (!ev()) {
+      delete answers.event;
+      for (var k = 0; k < STEPS.length; k++) if (STEPS[k].key === 'event') { idx = k; break; }
+      save(); render();
+      showErr('Pilih dulu kamu ikut sesi yang mana ya.');
+      return;
+    }
     var row = payload();
     $('send').classList.add('on');
     $('nav').classList.add('hide');
