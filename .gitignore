@@ -2,3 +2,5 @@ node_modules/
 .DS_Store
 
 qr/
+# skrip tes sementara, bukan bagian dari halaman
+*.mjs
