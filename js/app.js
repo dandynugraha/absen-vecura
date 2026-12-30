@@ -8,6 +8,11 @@
 
   /* ---------------- questions ---------------- */
   var EVENTS = (window.VCF_CONFIG && window.VCF_CONFIG.events) || [];
+  /** Acara yang sedang dipilih, dipakai untuk mengisi awal kolom kampus. */
+  function ev() {
+    for (var i = 0; i < EVENTS.length; i++) if (EVENTS[i].id === answers.event) return EVENTS[i];
+    return null;
+  }
   var REF = (window.VCF_CONFIG && window.VCF_CONFIG.referral) || '';
 
   var STEPS = [
@@ -33,11 +38,13 @@
       check: function (v) { return (!v.trim() || /^[0-9 +\-()]{8,20}$/.test(v.trim())) ? '' : 'Nomor cuma boleh angka, spasi, + atau -.'; } },
 
     { key: 'institution', kind: 'text', q: 'Kamu dari kampus / institusi mana?', sub: 'Tulis nama lengkap kampus atau instansinya.',
-      placeholder: 'IPB University', prefill: 'IPB University', required: true,
+      placeholder: 'Nama kampus kamu',
+      prefill: function () { var e = ev(); return (e && e.campus) || ''; }, required: true,
       check: function (v) { return v.trim().length >= 2 ? '' : 'Isi dulu ya.'; } },
 
     { key: 'program', kind: 'text', q: 'Fakultas / program studi kamu?', sub: 'Contoh: FMIPA, Biokimia, atau Fahutan, Teknologi Hasil Hutan.',
-      placeholder: 'Fakultas / Program studi', required: true,
+      placeholder: 'Fakultas / Program studi',
+      prefill: function () { var e = ev(); return (e && e.program) || ''; }, required: true,
       check: function (v) { return v.trim().length >= 2 ? '' : 'Isi dulu ya.'; } },
 
     { key: 'level', kind: 'choice', q: 'Status kamu sekarang?', sub: '',
@@ -98,7 +105,8 @@
       var im = s.kind === 'email' ? ' inputmode="email" autocapitalize="off" autocorrect="off"'
              : s.kind === 'tel' ? ' inputmode="tel"' : ' autocapitalize="words"';
       h += '<div class="field"><input id="inp" type="' + type + '"' + im + ' placeholder="' + esc(s.placeholder || '') +
-           '" value="' + esc(answers[s.key] != null ? answers[s.key] : (s.prefill || '')) + '"></div>';
+           '" value="' + esc(answers[s.key] != null ? answers[s.key]
+             : (typeof s.prefill === 'function' ? s.prefill() : (s.prefill || ''))) + '"></div>';
       h += '<div class="hint">Tekan <b>Enter</b> untuk lanjut' + (s.required ? '' : ' · boleh dikosongkan') + '</div>';
       if (s.live) h += '<div class="softnote" id="live"></div>';
     } else if (s.kind === 'textarea') {
@@ -249,14 +257,14 @@
   /* ---------------- sending ---------------- */
   var CFG = window.VCF_CONFIG || {};
   function payload() {
-    var ev = EVENTS.filter(function (e) { return e.id === answers.event; })[0] || {};
+    var e = EVENTS.filter(function (e) { return e.id === answers.event; })[0] || {};
     var dur = Math.max(1, Math.round((Date.now() - started) / 1000));
     return {
-      event: ev.label || answers.event || '',
-      sheet: ev.sheet || ev.label || '',
-      eventId: ev.id || answers.event || '',
-      eventDate: ev.date || '',
-      format: ev.format || '',
+      event: e.label || answers.event || '',
+      sheet: e.sheet || e.label || '',
+      eventId: e.id || answers.event || '',
+      eventDate: e.date || '',
+      format: e.format || '',
       name: answers.name || '',
       email: (answers.email || '').toLowerCase(),
       phone: answers.phone || '',
